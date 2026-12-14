@@ -23,7 +23,7 @@ kernel/config-sources/             QSDK/OpenWrt fragments + merged baseline (pro
 kernel/verify/                     ABI verification toolkit (see below)
 s3fs/build-static.sh               static s3fs build; sources pinned in s3fs/sources.lock (sha256)
 tools/dump-device-ref.sh           READ-ONLY dump of kallsyms/modules/kernel FIT from a router
-deploy/s3fs-mount.sh               start|stop|status helper with crash guard; reads $BASE/s3fs.conf
+deploy/s3fs-mount.sh               start|stop|restart|status; crash guard, BOOT_DELAY=180, stale-mount recovery, lock, DISABLED switch; reads $BASE/s3fs.conf
 deploy/s3fs.conf.example           BUCKET/URL/ENDPOINT/MNT placeholders
 ```
 
@@ -86,6 +86,7 @@ Config options that were proven to matter (do not flip): `LBDAF=n`, `HOTPLUG_CPU
 
 - **Support a new firmware version:** dump device-ref, rebuild, run the full verification, adjust the config only from evidence, re-verify, then test on a device with explicit approval (insmod in `/tmp` first, watch `dmesg` and uptime). Add the ROM/kernel string to the README "Tested firmware" tables.
 - **Bump s3fs or a dependency:** update `sources.lock` (URL plus sha256) and the versions in `build-static.sh`, README and `THIRD_PARTY_LICENSES.md`. Rebuild, smoke-test with qemu, then on device: mount, list a dir with >=2 files (parallel HEAD/TLS), 8 MB round-trip md5, delete.
+- **Keepalive semantics (keep them):** `s3fs-mount.sh start` must stay idempotent, fast, and must never touch the mount point while it is mounted, because a self-heal script calls it every 2 min in the background. Never unmount on WAN loss: writes would fall through to flash. Measured outage behaviour: EIO after ~35 s, `s3fs` survives, recovers within seconds.
 - **Change mount parameters:** edit `deploy/s3fs-mount.sh` and the parameter table in both READMEs. s3fs 1.98 minimums: `max_dirty_data>=50`. `ensure_diskfree` must stay below the free tmpfs size, otherwise the mount refuses to start.
 - **Release:** tag `vX.Y.Z`; assets are `fuse.ko`, `s3fs`, `s3fs.unstripped.gz`, `sources-vX.Y.Z.tar`, `SHA256SUMS`. Notes are bilingual.
 

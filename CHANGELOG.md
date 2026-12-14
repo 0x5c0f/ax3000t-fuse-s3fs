@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.1.1 - 2026-12-14
+
+- `deploy/s3fs-mount.sh`: safe for periodic self-heal use.
+  - `BOOT_DELAY` (default 180 s), lock against concurrent runs, stale-mount recovery (`umount -l` and remount when `s3fs` died);
+  - `restart` command, `DISABLED` switch file, `status` exit code (0 only when healthy), state-change-only logging with auto-trim, `nice -n 10`.
+- Documented and measured network-outage behaviour: EIO after ~35 s, `s3fs` survives, recovers within seconds, no unmount on outage.
+- Binaries unchanged from v0.1.0.
+
+### v0.1.1（中文）
+
+- `deploy/s3fs-mount.sh` 改进，可以放心地被自愈脚本周期调用：
+  - 开机延迟 `BOOT_DELAY`（默认 180 秒）、防止同时运行的锁、挂载失效后自动恢复（`s3fs` 进程退出时先 `umount -l` 再重新挂载）；
+  - 新增 `restart` 命令和 `DISABLED` 停用开关；`status` 只在挂载正常时返回 0；日志只记录状态变化并自动截断；以 `nice -n 10` 运行。
+- 补充了断网表现的说明及实测数据：约 35 秒后返回 EIO，`s3fs` 进程不退出，网络恢复后几秒内恢复正常；断网期间不卸载挂载点。
+- 二进制文件与 v0.1.0 相同。
+
 ## v0.1.0 - 2026-12-14
 
 - First working build for Xiaomi AX3000T RD03v2, ROM 2.0.28, kernel `4.4.60 #0 SMP PREEMPT Wed Dec 24 02:43:56 2025`.

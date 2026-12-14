@@ -46,6 +46,19 @@ Nothing is written to the kernel image, mtd partitions, bootloader or nvram. To 
 
 **Crash guard.** Before `insmod`, `s3fs-mount.sh` writes `$BASE/.insmod_inflight` to flash and removes it after 60 s of uptime with the module loaded. If the file is still there at the next start, the previous load crashed the box, so it refuses to load again. That prevents a reboot loop.
 
+**`s3fs-mount.sh` behaviour.** It is safe to call every few minutes from cron or a self-heal script:
+- waits `BOOT_DELAY` (default 180 s) after boot before the first attempt, and skips while the WAN is unreachable;
+- recovers a stale mount (listed in `/proc/mounts` but the `s3fs` process is gone) with `umount -l`, then remounts;
+- uses a lock, so a concurrent call does nothing. `restart` forces a remount, and `status` returns 0 only when healthy;
+- `touch $BASE/DISABLED` turns it off without editing anything else. Only state changes are logged, to `/tmp/s3fs-mount.log`.
+
+**Network outages.** Measured on the device by black-holing the S3 endpoint (router-originated traffic only):
+- operations on the mount fail with `EIO` after about 35 s (`connect_timeout` 10 s × `retries` 3);
+- the `s3fs` process stays alive, the keepalive call returns immediately, and other router services are unaffected;
+- access works again within seconds once the endpoint is reachable.
+
+The mount is deliberately **not** unmounted during an outage, because writes would then land on flash.
+
 **Mount point.** The default is `/data/userdisk/s3`. If it is *not* mounted, writes land on the small `/data/userdisk` flash partition (~12 MB free on the tested unit). Check `grep -q ' /data/userdisk/s3 fuse.s3fs ' /proc/mounts` before writing. A directory on the read-only rootfs, such as the empty `/mnt`, also works as a mount point and fails safely with EROFS when nothing is mounted there.
 
 ### Mount options used (and why)
@@ -136,7 +149,7 @@ Starting from the QSDK ipq50xx config, each item below changes struct layouts us
 kernel/  build-fuse-ko.sh, config-ax3000t-rd03v2-4.4.60, kcflags.txt, config-sources/ (QSDK fragments), verify/
 s3fs/    build-static.sh, sources.lock
 tools/   dump-device-ref.sh
-deploy/  s3fs-mount.sh, s3fs.conf.example
+deploy/  s3fs-mount.sh (start|stop|restart|status), s3fs.conf.example
 AGENTS.md  guidance for AI coding agents
 ```
 

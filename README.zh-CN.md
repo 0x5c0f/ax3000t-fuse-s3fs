@@ -46,6 +46,19 @@
 
 **防崩溃保护**：`insmod` 之前，脚本先在 flash 上写一个标记文件 `$BASE/.insmod_inflight`，模块稳定运行 60 秒后再删除。如果下次启动时这个标记还在，说明上次加载后路由器崩溃重启了，脚本就拒绝再次加载，避免陷入反复重启。
 
+**`s3fs-mount.sh` 的行为**：可以放心地让 cron 或自愈脚本每隔几分钟调用一次：
+- 开机后先等待 `BOOT_DELAY`（默认 180 秒）才第一次尝试挂载；外网不通时跳过本轮；
+- 发现挂载失效（`/proc/mounts` 里还有记录，但 `s3fs` 进程已经退出）时，先 `umount -l`，再重新挂载；
+- 带锁，同时调用时后来的那次什么都不做；`restart` 强制重新挂载；`status` 只在挂载正常时返回 0；
+- `touch $BASE/DISABLED` 即可停用，不需要改动其他任何文件；日志只记录状态变化，写在 `/tmp/s3fs-mount.log`。
+
+**断网时的表现**：在设备上把发往 S3 端点的流量丢弃来模拟断网，只影响路由器自身发出的流量，实测结果：
+- 挂载点上的操作约 35 秒后返回 `EIO`（`connect_timeout` 10 秒 × `retries` 3 次）；
+- `s3fs` 进程一直存活，保活脚本立即返回，路由器上的其他服务不受影响；
+- 网络恢复后几秒内即可正常访问。
+
+断网期间**有意不卸载**挂载点：一旦卸载，之后的写入就会落到 flash 上。
+
 **挂载点**：默认是 `/data/userdisk/s3`。注意：**没挂上时**写进这个目录的数据会落到 `/data/userdisk` 这个 flash 分区上，测试设备上只剩约 12MB。写入前先用 `grep -q ' /data/userdisk/s3 fuse.s3fs ' /proc/mounts` 确认已经挂上。也可以把挂载点放在只读根文件系统的空目录上（如 `/mnt`），这样没挂上时写入会直接报错，不会把哪里写满。
 
 ### 挂载参数及原因
@@ -136,7 +149,7 @@ CROSS=${OBJDUMP%objdump} ./check-module.sh ../../work/kernel/fuse.ko $DEV_KALLSY
 kernel/  build-fuse-ko.sh、config-ax3000t-rd03v2-4.4.60、kcflags.txt、config-sources/（QSDK 配置片段）、verify/
 s3fs/    build-static.sh、sources.lock
 tools/   dump-device-ref.sh
-deploy/  s3fs-mount.sh、s3fs.conf.example
+deploy/  s3fs-mount.sh（start|stop|restart|status）、s3fs.conf.example
 AGENTS.md  给 AI 编程代理看的项目说明
 ```
 
