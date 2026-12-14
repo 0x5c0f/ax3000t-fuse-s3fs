@@ -48,6 +48,7 @@
 
 **`s3fs-mount.sh` 的行为**：可以放心地让 cron 或自愈脚本每隔几分钟调用一次：
 - 开机后先等待 `BOOT_DELAY`（默认 180 秒）才第一次尝试挂载；外网不通时跳过本轮；
+- **只有当前运行的内核（`uname -r` 加 `uname -v`）和 `FUSE_KERNEL` 完全一致时才会 `insmod`**，`FUSE_KERNEL` 就是 fuse.ko 当初验证时对应的那个内核。固件变更后，挂载会直接停用（`state: kernel-mismatch`），不会冒崩溃的风险；
 - 发现挂载失效（`/proc/mounts` 里还有记录，但 `s3fs` 进程已经退出）时，先 `umount -l`，再重新挂载；
 - 带锁，同时调用时后来的那次什么都不做；`restart` 强制重新挂载；`status` 只在挂载正常时返回 0；
 - `touch $BASE/DISABLED` 即可停用，不需要改动其他任何文件；日志只记录状态变化，写在 `/tmp/s3fs-mount.log`。

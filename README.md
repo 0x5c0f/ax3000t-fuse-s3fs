@@ -48,6 +48,7 @@ Nothing is written to the kernel image, mtd partitions, bootloader or nvram. To 
 
 **`s3fs-mount.sh` behaviour.** It is safe to call every few minutes from cron or a self-heal script:
 - waits `BOOT_DELAY` (default 180 s) after boot before the first attempt, and skips while the WAN is unreachable;
+- **refuses to `insmod` fuse.ko unless the running kernel (`uname -r` + `uname -v`) equals `FUSE_KERNEL`**, the build it was verified against. After a firmware change, the mount simply stays off (`state: kernel-mismatch`) instead of risking a crash;
 - recovers a stale mount (listed in `/proc/mounts` but the `s3fs` process is gone) with `umount -l`, then remounts;
 - uses a lock, so a concurrent call does nothing. `restart` forces a remount, and `status` returns 0 only when healthy;
 - `touch $BASE/DISABLED` turns it off without editing anything else. Only state changes are logged, to `/tmp/s3fs-mount.log`.

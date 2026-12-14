@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.1.2 - 2026-12-14
+
+- `deploy/s3fs-mount.sh`: **kernel guard**. `insmod` happens only if `"$(uname -r) $(uname -v)"` equals `FUSE_KERNEL` (default: the verified `4.4.60 #0 SMP PREEMPT Wed Dec 24 02:43:56 2025`); otherwise `state: kernel-mismatch` is logged once. `status` reports kernel match or mismatch. Override `FUSE_KERNEL` in `s3fs.conf` only after re-verifying fuse.ko.
+- Binaries unchanged from v0.1.0.
+
+### v0.1.2（中文）
+
+- `deploy/s3fs-mount.sh` 新增**内核校验**：只有 `"$(uname -r) $(uname -v)"` 和 `FUSE_KERNEL` 完全一致时才会 `insmod`，默认值是已验证的 `4.4.60 #0 SMP PREEMPT Wed Dec 24 02:43:56 2025`；不一致就记一条 `state: kernel-mismatch`，只记一次。`status` 会显示内核是否匹配。只有在重新验证过 fuse.ko 之后，才能在 `s3fs.conf` 里修改 `FUSE_KERNEL`。
+- 二进制文件与 v0.1.0 相同。
+
 ## v0.1.1 - 2026-12-14
 
 - `deploy/s3fs-mount.sh`: safe for periodic self-heal use.

@@ -5,3 +5,6 @@ URL=https://s3.<region>.qiniucs.com
 ENDPOINT=<region>
 # Mount point. Writes go to flash if it is NOT mounted, always check /proc/mounts first.
 MNT=/data/userdisk/s3
+# Kernel build fuse.ko was verified for ("$(uname -r) $(uname -v)"). Default: the v0.1.x target.
+# Change it ONLY after rebuilding and verifying fuse.ko for your kernel.
+#FUSE_KERNEL="4.4.60 #0 SMP PREEMPT Wed Dec 24 02:43:56 2025"
