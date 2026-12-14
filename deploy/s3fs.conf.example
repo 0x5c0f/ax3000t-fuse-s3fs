@@ -1,0 +1,7 @@
+# Copy to $BASE/s3fs.conf (default BASE=/data/userdisk/s3fs). Credentials go to $BASE/passwd (chmod 600), NOT here.
+BUCKET=<your-bucket>
+# Qiniu Kodo example (see https://developer.qiniu.com/kodo/4088/s3-access-domainname for regions):
+URL=https://s3.<region>.qiniucs.com
+ENDPOINT=<region>
+# Mount point. Writes go to flash if it is NOT mounted, always check /proc/mounts first.
+MNT=/data/userdisk/s3

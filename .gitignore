@@ -1,0 +1,13 @@
+# secrets - never commit
+.env
+*.passwd
+passwd
+s3fs.conf
+# release assets / downloads / build output (published on the GitHub Releases page instead)
+bin/
+sources/
+device-ref/
+work/
+*.core
+__pycache__/
+release/

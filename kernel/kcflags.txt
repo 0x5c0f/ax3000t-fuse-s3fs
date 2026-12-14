@@ -1,0 +1,1 @@
+-Wno-error -Wno-format-truncation -Wno-format-overflow -Wno-int-in-bool-context -Wno-duplicate-decl-specifier -Wno-misleading-indentation -Wno-maybe-uninitialized -Wno-unused-variable -Wno-unused-const-variable -Wno-implicit-fallthrough -Wno-array-bounds -Wno-bool-operation -Wno-switch-unreachable -Wno-pointer-compare

@@ -1,0 +1,6 @@
+# filename sha256 url
+s3fs-fuse-1.98.tar.gz 47f8f71a3622346fbaa06e6f166cd8d4caa79c7d3b9d57a64876f0d07e2a7741 https://github.com/s3fs-fuse/s3fs-fuse/archive/refs/tags/v1.98.tar.gz
+fuse-3.16.2.tar.gz f797055d9296b275e981f5f62d4e32e089614fc253d1ef2985851025b8a0ce87 https://github.com/libfuse/libfuse/releases/download/fuse-3.16.2/fuse-3.16.2.tar.gz
+curl-8.24.0.tar.xz fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174 https://curl.se/download/curl-8.24.0.tar.xz
+openssl-3.5.10.tar.gz 809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03 https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz
+libxml2-2.13.9.tar.gz 80c96f3d2ae5d3dc115910a99b7da1d4b1fa1a833d38073fccb41a162f2cb6b4 https://github.com/GNOME/libxml2/archive/refs/tags/v2.13.9.tar.gz
